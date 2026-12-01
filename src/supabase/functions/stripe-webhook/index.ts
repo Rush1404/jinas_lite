@@ -57,7 +57,7 @@ serve(async (req: Request) => {
     const orderId = intent.metadata.order_id;
     if (orderId) {
       await admin
-        .from("orders")
+        .from("jinas_orders")
         .update({ status: "paid", paid_at: new Date().toISOString() })
         .eq("id", orderId);
     }
@@ -66,7 +66,7 @@ serve(async (req: Request) => {
     const orderId = intent.metadata.order_id;
     if (orderId) {
       await admin
-        .from("orders")
+        .from("jinas_orders")
         .update({ status: "cancelled" })
         .eq("id", orderId);
     }

@@ -55,7 +55,7 @@ serve(async (req: Request) => {
     );
 
     const { data: order, error } = await admin
-      .from("orders")
+      .from("jinas_orders")
       .select("id, user_id, total_cents, currency, status, customer_email")
       .eq("id", orderId)
       .single();
@@ -94,7 +94,7 @@ serve(async (req: Request) => {
     });
 
     await admin
-      .from("orders")
+      .from("jinas_orders")
       .update({ stripe_payment_intent_id: intent.id })
       .eq("id", order.id);
 
