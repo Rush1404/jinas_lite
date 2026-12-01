@@ -56,7 +56,7 @@ async function loadGalleries(
   if (productIds.length === 0) return map;
 
   const { data: imgRows, error } = await supabase
-    .from("product_images")
+    .from("jinas_product_images")
     .select("product_id, image_path, is_primary, sort_order, color")
     .in("product_id", productIds)
     .order("is_primary", { ascending: false })
@@ -82,7 +82,7 @@ async function loadGalleries(
 
 export async function fetchAllActiveProducts(): Promise<Product[]> {
   const { data: rows, error } = await supabase
-    .from("products")
+    .from("jinas_products")
     .select("*")
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
@@ -97,7 +97,7 @@ export async function fetchAllActiveProducts(): Promise<Product[]> {
 
   // Carat options
   const { data: caratRows } = await supabase
-    .from("product_carat_options")
+    .from("jinas_product_carat_options")
     .select("product_id, carat_value")
     .in("product_id", productIds)
     .order("carat_value", { ascending: true });
@@ -132,7 +132,7 @@ export async function fetchProducts(
   const to = from + perPage - 1;
 
   let query = supabase
-    .from("products")
+    .from("jinas_products")
     .select("*", { count: "exact" })
     .eq("is_active", true)
     .order("sort_order", { ascending: true })
@@ -173,7 +173,7 @@ export async function fetchProducts(
 
   // Carats
   const { data: caratRows, error: caratError } = await supabase
-    .from("product_carat_options")
+    .from("jinas_product_carat_options")
     .select("product_id, carat_value")
     .in("product_id", productIds)
     .order("carat_value", { ascending: true });
@@ -215,7 +215,7 @@ export async function fetchProducts(
 
 export async function fetchProductById(id: string): Promise<Product | null> {
   const { data: row, error } = await supabase
-    .from("products")
+    .from("jinas_products")
     .select("*")
     .eq("id", id)
     .single();
@@ -223,7 +223,7 @@ export async function fetchProductById(id: string): Promise<Product | null> {
   if (error || !row) return null;
 
   const { data: caratRows } = await supabase
-    .from("product_carat_options")
+    .from("jinas_product_carat_options")
     .select("carat_value")
     .eq("product_id", id)
     .order("carat_value", { ascending: true });
@@ -238,7 +238,7 @@ export async function fetchProductById(id: string): Promise<Product | null> {
 
 export async function fetchProductBySku(sku: string): Promise<Product | null> {
   const { data: row, error } = await supabase
-    .from("products")
+    .from("jinas_products")
     .select("*")
     .eq("sku", sku.toUpperCase())
     .eq("is_active", true)
@@ -247,7 +247,7 @@ export async function fetchProductBySku(sku: string): Promise<Product | null> {
   if (error || !row) return null;
 
   const { data: caratRows } = await supabase
-    .from("product_carat_options")
+    .from("jinas_product_carat_options")
     .select("carat_value")
     .eq("product_id", row.id)
     .order("carat_value", { ascending: true });
@@ -266,7 +266,7 @@ export async function fetchAdjacentProduct(
   filters: FilterState
 ): Promise<Product | null> {
   let query = supabase
-    .from("products")
+    .from("jinas_products")
     .select("*")
     .eq("is_active", true)
     .limit(1);
@@ -289,7 +289,7 @@ export async function fetchAdjacentProduct(
 
   const row = rows[0];
   const { data: caratRows } = await supabase
-    .from("product_carat_options")
+    .from("jinas_product_carat_options")
     .select("carat_value")
     .eq("product_id", row.id)
     .order("carat_value", { ascending: true });

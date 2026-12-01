@@ -61,7 +61,7 @@ export async function placeOrder(
   const userId = authStore.getState().user?.id ?? null;
 
   const { data: orderRow, error: orderErr } = await supabase
-    .from("orders")
+    .from("jinas_orders")
     .insert({
       user_id: userId,
       email: shipping.email,
@@ -98,7 +98,7 @@ export async function placeOrder(
     image_path: item.image,
   }));
 
-  const { error: itemsErr } = await supabase.from("order_items").insert(itemRows);
+  const { error: itemsErr } = await supabase.from("jinas_order_items").insert(itemRows);
   if (itemsErr) {
     throw new Error("Failed to save order items: " + itemsErr.message);
   }
@@ -139,7 +139,7 @@ export async function placeOrder(
 
 async function markOrderPaid(orderId: string, paymentIntentId: string) {
   await supabase
-    .from("orders")
+    .from("jinas_orders")
     .update({
       status: "paid",
       payment_intent_id: paymentIntentId,
@@ -155,7 +155,7 @@ export async function getOrder(orderId: string) {
   }
 
   const { data: order, error } = await supabase
-    .from("orders")
+    .from("jinas_orders")
     .select("*")
     .eq("id", orderId)
     .maybeSingle();
@@ -163,7 +163,7 @@ export async function getOrder(orderId: string) {
   if (error || !order) return null;
 
   const { data: items } = await supabase
-    .from("order_items")
+    .from("jinas_order_items")
     .select("*")
     .eq("order_id", orderId);
 
@@ -178,7 +178,7 @@ export async function listMyOrders() {
   if (!isSupabaseConfigured()) return [];
 
   const { data, error } = await supabase
-    .from("orders")
+    .from("jinas_orders")
     .select("*")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });

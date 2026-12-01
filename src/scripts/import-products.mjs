@@ -91,7 +91,7 @@ for (const row of rows) {
 
   // Upsert product (update if SKU already exists)
   const { data, error } = await supabase
-    .from("products")
+    .from("jinas_products")
     .upsert(product, { onConflict: "sku" })
     .select("id")
     .single();
@@ -114,7 +114,7 @@ for (const row of rows) {
   if (carats.length > 0) {
     // Delete existing carat options for this product, then re-insert
     await supabase
-      .from("product_carat_options")
+      .from("jinas_product_carat_options")
       .delete()
       .eq("product_id", productId);
 
@@ -124,7 +124,7 @@ for (const row of rows) {
     }));
 
     const { error: caratError } = await supabase
-      .from("product_carat_options")
+      .from("jinas_product_carat_options")
       .insert(caratRows);
 
     if (caratError) {

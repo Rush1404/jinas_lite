@@ -37,7 +37,7 @@ class AuthStore {
     if (user) {
       // Look up admin status. RLS lets a user see their own row in admins.
       const { data, error } = await supabase
-        .from("admins")
+        .from("jinas_admins")
         .select("user_id")
         .eq("user_id", user.id)
         .maybeSingle();

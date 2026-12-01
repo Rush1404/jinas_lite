@@ -48,7 +48,7 @@ async function loadGalleries(
   if (productIds.length === 0) return map;
 
   const { data, error } = await supabase
-    .from("product_images")
+    .from("jinas_product_images")
     .select("product_id, image_path, is_primary, sort_order, color")
     .in("product_id", productIds)
     .order("is_primary", { ascending: false })
@@ -77,7 +77,7 @@ export async function listAllProducts(): Promise<Product[]> {
   }
 
   const { data, error } = await supabase
-    .from("products")
+    .from("jinas_products")
     .select("*")
     .order("sort_order", { ascending: true });
 
@@ -98,7 +98,7 @@ export async function getProductBySku(sku: string): Promise<Product | null> {
   }
 
   const { data, error } = await supabase
-    .from("products")
+    .from("jinas_products")
     .select("*")
     .eq("sku", sku.toUpperCase())
     .maybeSingle();
@@ -140,7 +140,7 @@ export async function createProduct(input: ProductInput): Promise<Product> {
   }
 
   const { data, error } = await supabase
-    .from("products")
+    .from("jinas_products")
     .insert({
       sku: input.sku.toUpperCase(),
       name: input.name,
@@ -173,7 +173,7 @@ export async function createProduct(input: ProductInput): Promise<Product> {
       sort_order: i,
       color: g.color,
     }));
-    const { error: imgErr } = await supabase.from("product_images").insert(imageRows);
+    const { error: imgErr } = await supabase.from("jinas_product_images").insert(imageRows);
     if (imgErr) console.error("Saving gallery failed:", imgErr);
   }
 
@@ -210,7 +210,7 @@ export async function updateProduct(id: string, input: ProductInput): Promise<Pr
   }
 
   const { data, error } = await supabase
-    .from("products")
+    .from("jinas_products")
     .update({
       sku: input.sku.toUpperCase(),
       name: input.name,
@@ -237,7 +237,7 @@ export async function updateProduct(id: string, input: ProductInput): Promise<Pr
 
   // Replace gallery wholesale: delete all, then re-insert in order.
   // Simple and correct; the gallery is small.
-  await supabase.from("product_images").delete().eq("product_id", id);
+  await supabase.from("jinas_product_images").delete().eq("product_id", id);
   if (gallery.length > 0) {
     const imageRows = gallery.map((g, i) => ({
       product_id: id,
@@ -246,7 +246,7 @@ export async function updateProduct(id: string, input: ProductInput): Promise<Pr
       sort_order: i,
       color: g.color,
     }));
-    const { error: imgErr } = await supabase.from("product_images").insert(imageRows);
+    const { error: imgErr } = await supabase.from("jinas_product_images").insert(imageRows);
     if (imgErr) console.error("Saving gallery failed:", imgErr);
   }
 
@@ -265,7 +265,7 @@ export async function setProductActive(
   }
  
   const { error } = await supabase
-    .from("products")
+    .from("jinas_products")
     .update({ is_active: isActive, updated_at: new Date().toISOString() })
     .eq("id", id);
  
@@ -287,7 +287,7 @@ export async function deleteProduct(id: string): Promise<void> {
   // Check for order references first so we can give a clean error message
   // instead of a cryptic foreign-key violation.
   const { count: orderRefCount, error: refErr } = await supabase
-    .from("order_items")
+    .from("jinas_order_items")
     .select("id", { count: "exact", head: true })
     .eq("product_id", id);
  
@@ -305,10 +305,10 @@ export async function deleteProduct(id: string): Promise<void> {
   }
  
   // Drop dependent rows first (in case there's no ON DELETE CASCADE).
-  await supabase.from("product_images").delete().eq("product_id", id);
-  await supabase.from("product_carat_options").delete().eq("product_id", id);
+  await supabase.from("jinas_product_images").delete().eq("product_id", id);
+  await supabase.from("jinas_product_carat_options").delete().eq("product_id", id);
  
-  const { error } = await supabase.from("products").delete().eq("id", id);
+  const { error } = await supabase.from("jinas_products").delete().eq("id", id);
   if (error) throw new Error(error.message);
 }
 
@@ -327,12 +327,12 @@ export async function uploadProductImage(
   const path = `products/${filename}`;
 
   const { error } = await supabase.storage
-    .from("product-images")
+    .from("jinas-product-images")
     .upload(path, file, { cacheControl: "3600", upsert: false });
 
   if (error) throw new Error(`Upload failed: ${error.message}`);
 
-  const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+  const { data } = supabase.storage.from("jinas-product-images").getPublicUrl(path);
   return data.publicUrl;
 }
 
